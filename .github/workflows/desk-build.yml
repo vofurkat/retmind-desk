@@ -76,6 +76,33 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
+      - name: unzip for flutter-action
+        # В образе windows-2022 с декабря 2026 нет unzip, а flutter-action распаковывает им Flutter:
+        # шаг «успешен», но flutter не находится. Подменяем встроенным 7-Zip (или tar из Windows).
+        shell: bash
+        run: |
+          command -v unzip && exit 0
+          mkdir -p "$RUNNER_TEMP/unzip-bin"
+          cat > "$RUNNER_TEMP/unzip-bin/unzip" <<'EOF'
+          #!/bin/bash
+          zip=""; dir="."
+          while [ $# -gt 0 ]; do
+            case "$1" in
+              -d) dir="$2"; shift ;;
+              -*) ;;
+              *) zip="$1" ;;
+            esac
+            shift
+          done
+          mkdir -p "$dir"
+          if [ -x "/c/Program Files/7-Zip/7z.exe" ]; then
+            exec "/c/Program Files/7-Zip/7z.exe" x -y -bd -bso0 "-o$dir" "$zip"
+          fi
+          exec /c/Windows/System32/tar.exe -xf "$zip" -C "$dir"
+          EOF
+          chmod +x "$RUNNER_TEMP/unzip-bin/unzip"
+          echo "$RUNNER_TEMP/unzip-bin" >> "$GITHUB_PATH"
+
       - name: Install flutter
         # Как в upstream flutter-build.yml для Windows: v2.12.0 (subosito/flutter-action#277)
         uses: subosito/flutter-action@2783a3f08e1baf891508463f8c6653c258246225 # v2.12.0
