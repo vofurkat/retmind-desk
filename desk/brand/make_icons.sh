@@ -1,5 +1,5 @@
 #!/bin/sh
-# Значки Retmind Desk из исходников desk/brand/src/*.svg (знак — brand/app-icon.svg, brand/mark.svg).
+# Значки Retmind Desk из исходников desk/brand/src/*.svg (их пишет brand/source/build_logo.py).
 # Нужны: rsvg-convert (пакет librsvg2-bin) и python3 с Pillow.
 # Результат — desk/brand/icons/ (лежит в git, apply.sh берёт готовое). Запуск: sh desk/brand/make_icons.sh
 set -eu
@@ -11,7 +11,7 @@ mkdir -p "$OUT/png" "$OUT/macos.iconset" "$OUT/tray"
 
 png() { rsvg-convert -w "$2" -h "$3" "$SRC/$1" -o "$4"; }
 
-# Значок программы (Windows, Linux, окно): плашка #01162F без полей
+# Значок программы (Windows, Linux, окно): плашка #111111 без полей
 for s in 16 24 32 48 64 128 256 512 1024; do png app-icon.svg $s $s "$OUT/png/app-icon-$s.png"; done
 
 # macOS .icns: плашка с полями по сетке macOS 11+ (824 из 1024)
@@ -27,8 +27,8 @@ png tray-template.svg 36 36 "$OUT/tray/mac-tray-template-36.png"
 for s in 16 20 24 32 48; do png app-icon.svg $s $s "$OUT/tray/win-tray-$s.png"; done
 
 # Логотип в окне программы (не больше 300x60, рисуем в 2 раза крупнее)
-png logo-light.svg 388 120 "$OUT/png/logo-light.png"
-png logo-dark.svg 388 120 "$OUT/png/logo-dark.png"
+png logo-light.svg 302 120 "$OUT/png/logo-light.png"
+png logo-dark.svg 302 120 "$OUT/png/logo-dark.png"
 
 python3 - "$OUT" <<'EOF'
 import sys
