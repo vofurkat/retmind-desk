@@ -262,8 +262,23 @@ jobs:
           keychain: desk
 
       - name: Install build runtime
+        # Homebrew больше не выпускает готовые пакеты для Intel: «brew install llvm» собирал бы llvm и
+        # python из исходников несколько часов. На Intel берём libclang из образа (llvm@18), иначе из Xcode.
+        timeout-minutes: 25
         run: |
-          brew install llvm create-dmg nasm
+          if [ "${{ matrix.arch }}" = "x86_64" ]; then
+            brew install create-dmg nasm
+            found=""
+            for d in "$(brew --prefix)/opt/llvm@18/lib" \
+                     "$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib"; do
+              if [ -f "$d/libclang.dylib" ]; then found="$d"; break; fi
+            done
+            test -n "$found" || { echo "::error::libclang.dylib не найден"; exit 1; }
+            echo "libclang: $found"
+            echo "LIBCLANG_PATH=$found" >> "$GITHUB_ENV"
+          else
+            brew install llvm create-dmg nasm
+          fi
           command -v pkg-config >/dev/null || brew install pkg-config
 
       - name: Install flutter
